@@ -1,10 +1,13 @@
 #!/bin/bash
-#$ -cwd
-#$ -N render_movies
-#$ -o joblog.$JOB_ID.$TASK_ID
-#$ -j y
-#$ -l h_rt=01:59:59,h_data=2G
-#$ -t 1-150:1
+#SBATCH --job-name=render_movies
+#SBATCH --account=YOUR_SLURM_ACCOUNT
+#SBATCH --output=joblog.%A.%a
+#SBATCH --time=01:59:59
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=2G
+#SBATCH --array=1-100
 
 # Save this file in ~/Chemistry/Code/Basic/Scripts/.
 # The plotting script is ~/Chemistry/Code/Plotting/PlotDirectory2.py.
@@ -22,21 +25,22 @@ set -eo pipefail
 
 on_exit() {
     status=$?
-    echo "Job ${JOB_ID:-local}, task ${SGE_TASK_ID:-unset} ended: $(date), status=$status"
+    echo "Job ${SLURM_JOB_ID:-local}, task ${SLURM_ARRAY_TASK_ID:-unset} ended: $(date), status=$status"
 }
 trap on_exit EXIT
-echo "Job ${JOB_ID:-local}, task ${SGE_TASK_ID:-unset} started on $(hostname -s): $(date)"
+echo "Job ${SLURM_JOB_ID:-local}, task ${SLURM_ARRAY_TASK_ID:-unset} started on $(hostname -s): $(date)"
 
-. /u/local/Modules/default/init/modules.sh
-module load gcc/11.3.0
-module load python/3.9.6
-module load vmd/1.9.3
-module load ffmpeg/5.0.1
 set -u
+
+module purge
+module load python/3.10.20
+module load python/3.12.13
+
+export PATH="$HOME/.venvs/render-tools/bin:$PATH"
 
 base_dir="/u/scratch/d/dinoo/GeneticFan1"
 script="$HOME/Chemistry/Code/Plotting/PlotDirectory2.py"
-data_dir="${base_dir}/den${SGE_TASK_ID:?Submit as an SGE array job}"
+data_dir="${base_dir}/den${SLURM_ARRAY_TASK_ID:?Submit as a Slurm array job}"
 stride="${STRIDE:-10}"
 limit="${LIMIT:-}"
 ori_template='div_i={frame}.csv'
