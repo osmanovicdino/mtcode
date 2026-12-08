@@ -34,7 +34,7 @@ module load vmd/1.9.3
 module load ffmpeg/5.0.1
 set -u
 
-base_dir="/u/scratch/d/dinoo/GeneticTry18"
+base_dir="/u/scratch/d/dinoo/GeneticFan1"
 script="$HOME/Chemistry/Code/Plotting/PlotDirectory2.py"
 data_dir="${base_dir}/den${SGE_TASK_ID:?Submit as an SGE array job}"
 stride="${STRIDE:-10}"
