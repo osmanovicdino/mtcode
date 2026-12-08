@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=render_movies
-#SBATCH --account=YOUR_SLURM_ACCOUNT
+#SBATCH --account=dinoo
 #SBATCH --output=joblog.%A.%a
 #SBATCH --time=01:59:59
 #SBATCH --nodes=1
